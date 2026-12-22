@@ -27,6 +27,7 @@ requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 # `ai_access` word (default no) need the host's spec vocabulary / the sheet schema (cards in CHECKLIST: field comparison predicate, `ai_access` key); today they are NOT enforced.
 [[kinds]]
 kind = "tasks"
+ai_access = "no"
 object = "Task"
 names = "title"
 label = "task.task"
@@ -65,6 +66,7 @@ field = [
 
 [[kinds]]
 kind = "task-dependencies"
+ai_access = "no"
 object = "TaskDependency"
 names = "target"
 label = "task.dependency"
@@ -78,6 +80,7 @@ field = [
 
 [[kinds]]
 kind = "task-steps"
+ai_access = "no"
 object = "TaskStep"
 names = "text"
 label = "task.step"
@@ -90,6 +93,7 @@ field = [
 
 [[kinds]]
 kind = "task-outcomes"
+ai_access = "no"
 object = "TaskOutcome"
 names = "reason"
 label = "task.outcome"
