@@ -452,6 +452,73 @@
           "type": "reference"
         }
       ]
+    },
+    {
+      "access": "write",
+      "activity": "Create",
+      "call": "FormSource.invoke",
+      "capability": "task.create-for-run",
+      "help": {
+        "text": "task.help.create-for-run",
+        "topic": "task-create-for-run"
+      },
+      "label": "task.cmd.create-for-run",
+      "object": "Task",
+      "params": [
+        {
+          "hint": "task.hint.run",
+          "label": "task.param.run",
+          "order": 1,
+          "path": "run",
+          "required": true,
+          "type": "reference"
+        },
+        {
+          "hint": "task.hint.title",
+          "label": "task.param.title",
+          "order": 2,
+          "path": "title",
+          "required": true,
+          "type": "text"
+        },
+        {
+          "hint": "task.hint.description",
+          "label": "task.param.description",
+          "order": 3,
+          "path": "description",
+          "type": "text"
+        },
+        {
+          "hint": "task.hint.actor",
+          "label": "task.param.actor",
+          "order": 4,
+          "path": "actor",
+          "type": "reference"
+        }
+      ]
+    },
+    {
+      "access": "read",
+      "activity": "Read",
+      "call": "FormSource.invoke",
+      "capability": "task.steps",
+      "help": {
+        "text": "task.help.steps",
+        "topic": "task-steps"
+      },
+      "label": "task.cmd.steps",
+      "object": "Task",
+      "params": [
+        {
+          "hint": "task.hint.id",
+          "label": "task.param.id",
+          "order": 1,
+          "path": "id",
+          "required": true,
+          "type": "reference"
+        }
+      ],
+      "reads": "list"
     }
   ],
   "contract": "task",

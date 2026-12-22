@@ -7,6 +7,7 @@
 # CLONE RULE (data, kit row, from F3/clone@1): a clone resets ALL assignees, every step `done`, progress, outcome, run, claim, dependencies and
 # `parent`, and copies no history. `sees` per record on EVERY read path (get, list, count, search, feed, links, notify, export); the default
 # audience of a new task is data and narrow (creator + assignees; a bound task takes the run's audience). `ai_access` = no by default.
+# BOUND TASK (it has a `run`; design NOTE-task-module-kind.md 13): `run` is set ONLY by task.create-for-run (caller IS the run, one bound task per run); steps, progress and percent of a bound task are DERIVED from the run through a port (read word task.steps, fail closed with `run-source-missing`); the old line follows:
 # BOUND TASK (it has a `run`): progress, outcome and step `done` are written only by the run (door: initiator = that run); a person's `update` of them is refused.
 # NOT in this module: boards/columns/cards (fs-module-board), readiness/schedule/critical path/Gantt (fs-module-planning), repeat/series (card T-6),
 # JSCalendar/iCalendar conversion (fs-format-jscalendar), placement/rank (the board).
@@ -437,3 +438,60 @@ required = true
 order = 2
 label = "task.param.step"
 hint = "task.hint.step"
+
+[[commands]]
+capability = "task.create-for-run"
+object = "Task"
+activity = "Create"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.create-for-run"
+help = { "topic" = "task-create-for-run", "text" = "task.help.create-for-run" }
+
+[[commands.params]]
+path = "run"
+type = "reference"
+required = true
+order = 1
+label = "task.param.run"
+hint = "task.hint.run"
+
+[[commands.params]]
+path = "title"
+type = "text"
+required = true
+order = 2
+label = "task.param.title"
+hint = "task.hint.title"
+
+[[commands.params]]
+path = "description"
+type = "text"
+order = 3
+label = "task.param.description"
+hint = "task.hint.description"
+
+[[commands.params]]
+path = "actor"
+type = "reference"
+order = 4
+label = "task.param.actor"
+hint = "task.hint.actor"
+
+[[commands]]
+capability = "task.steps"
+object = "Task"
+activity = "Read"
+access = "read"
+reads = "list"
+call = "FormSource.invoke"
+label = "task.cmd.steps"
+help = { "topic" = "task-steps", "text" = "task.help.steps" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
