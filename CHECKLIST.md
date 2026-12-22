@@ -16,3 +16,5 @@
 - [ ] Natives for dependencies and steps (task.dependency.add/remove, task.step.add/set-done/remove) carry the cycle, self-dependency and bound-task rules; kit rows: a cycle, a self-edge and a bound-step flip are refused on every path.
 - [ ] Subtasks as parts of a parent (if wanted) are declared on the parent side; `parent` is a plain reference; a parent cycle is refused natively.
 - [ ] Texts: help texts are named text objects (done); `de` file open.
+- [ ] Before any release tag: the `ai_access` key (default no is a security floor; do not serve the module before it holds) and the due-not-before-start predicate.
+- [ ] A run-bound task needs a way to set the read-only `run` at create (a native or a create param of the run's workflow).
