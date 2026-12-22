@@ -34,3 +34,17 @@ fn the_owned_parts_have_no_write_words_of_their_own() {
         }
     }
 }
+
+#[test]
+fn the_crate_copy_is_the_generated_catalog() {
+    let generated = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../catalog/commands.json"
+    ))
+    .expect("the generated catalog");
+    assert_eq!(
+        fs_task::CATALOG,
+        generated,
+        "run `fs-blueprint commands` and copy catalog/commands.json to crates/fs-task/data/"
+    );
+}

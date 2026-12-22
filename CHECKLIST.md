@@ -18,3 +18,4 @@
 - [ ] Texts: help texts are named text objects (done); `de` file open.
 - [ ] Before any release tag: the `ai_access` key (default no is a security floor; do not serve the module before it holds) and the due-not-before-start predicate.
 - [ ] A run-bound task needs a way to set the read-only `run` at create (a native or a create param of the run's workflow).
+- [ ] The crate implements no shared trait yet (§7a.5): T-1b brings the module trait and runs the module kit (advisor card K2).

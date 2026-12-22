@@ -7,5 +7,5 @@
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
 
-/// The generated catalog of the module (JSON text), exactly the file `catalog/commands.json`.
-pub const CATALOG: &str = include_str!("../../../catalog/commands.json");
+/// The generated catalog of the module (JSON text), a byte-equal copy of `catalog/commands.json` inside the crate (the test `the_crate_copy_is_the_generated_catalog` proves it), so the crate can be packaged.
+pub const CATALOG: &str = include_str!("../data/commands.json");
