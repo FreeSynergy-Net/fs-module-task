@@ -1,4 +1,4 @@
-# Copy to <library repo>/.github/workflows/release.yml (pure library: no binaries, no packages, no signature).
+# Release caller of a sheet module (module data mode): no binaries, noarch package built from commands.toml.
 # Every tag vX.Y.Z creates a GitHub Pre-release whose notes are the section `## X.Y.Z` (or `## <name> X.Y.Z`) of CHANGELOG.md.
 # The run fails (before anything is created) unless tag = Cargo workspace version = non-empty CHANGELOG section.
 # Pin to a full commit SHA of a reviewed state of fs-release (NOT @main); the SHA must contain library mode (bundle 0.0.8 or later).
@@ -16,9 +16,9 @@ jobs:
     permissions:
       actions: read
       contents: write
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f29ca5f72e2db71de4080b55592eab1ff90bc225
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@48cd125b04d3808bb90f8e0d74df409517d3e6ce
     with:
-      kind: library                  # library mode must be asked for; an empty `binaries` without it is an error (no silent release without packages)
+      kind: module                   # a sheet module: root commands.toml + metainfo.xml, no Cargo, no binaries (module data mode)
       # binaries stays EMPTY
       name: fs-module-task            # release title "<name> <tag>" (default - repository name)
       # working-directory: "."
