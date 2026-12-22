@@ -531,6 +531,7 @@
           "label": "task.dependencies",
           "multiple": true,
           "name": "dependencies",
+          "read_only": true,
           "target": "TaskDependency"
         },
         {
@@ -538,6 +539,7 @@
           "label": "task.steps",
           "multiple": true,
           "name": "steps",
+          "read_only": true,
           "target": "TaskStep"
         },
         {
