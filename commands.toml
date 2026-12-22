@@ -1,0 +1,439 @@
+# Source of the Task module's catalog (`fs-blueprint commands`): the Task kind as DATA on the object layer, plus the few natives.
+# Design: ideas/NOTE-task-module-kind.md (JOINT Advisor1 + Advisor2, 22.12.2026), cut ideas/CUT-task-module.md. LOCAL DRAFT, not built, not pushed.
+# FACETS (CUT-object-facets): today the sheet keeps exactly the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
+#   extends = ["Object", "Writable", "Trashable", "Versioned", "Cloneable", "Archivable", "Searchable", "Observable", "Linkable", "Exchangeable"]
+# (NOT Standard: Mergeable is absent on purpose, two tasks are two promises with two assignees and two histories; NOT Collection: subtasks
+# are `parent` references, steps are owned parts). The kit proves the same word set before and after.
+# CLONE RULE (data, kit row, from F3/clone@1): a clone resets ALL assignees, every step `done`, progress, outcome, run, claim, dependencies and
+# `parent`, and copies no history. `sees` per record on EVERY read path (get, list, count, search, feed, links, notify, export); the default
+# audience of a new task is data and narrow (creator + assignees; a bound task takes the run's audience). `ai_access` = no by default.
+# BOUND TASK (it has a `run`): progress, outcome and step `done` are written only by the run (door: initiator = that run); a person's `update` of them is refused.
+# NOT in this module: boards/columns/cards (fs-module-board), readiness/schedule/critical path/Gantt (fs-module-planning), repeat/series (card T-6),
+# JSCalendar/iCalendar conversion (fs-format-jscalendar), placement/rank (the board).
+module = "task"
+contract = "task"
+contract_version = "0.1.0"
+scope = "own-contract"
+form_source_level = 2
+provides = ["tasks"]
+requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
+
+# RULES (cards, no predicate yet): percent 0..100 is enforced by the `percent` param of task.set-progress (min/max) because `percent` is read-only; "due not before start" and the
+# `ai_access` word (default no) need the host's spec vocabulary / the sheet schema (cards in CHECKLIST: field comparison predicate, `ai_access` key); today they are NOT enforced.
+[[kinds]]
+kind = "tasks"
+object = "Task"
+names = "title"
+label = "task.task"
+sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
+old_keys = [
+  { word = "create", key = "task.create" },
+  { word = "update", key = "task.edit" },
+  { word = "delete", key = "task.delete" },
+]
+# delete of a task is the person's act and needs the revision the person saw (tighten-only)
+words = [
+  { word = "delete", human_only = true, expect = "required", ask = "task.ask.delete" },
+]
+field = [
+  { name = "title", basic = "text", required = true, label = "task.title" },
+  { name = "description", basic = "multilineText", label = "task.description" },
+  { name = "priority", basic = "choice", choices = ["none", "low", "medium", "high", "urgent"], label = "task.priority" },
+  { name = "start", basic = "dateTime", label = "task.start" },
+  { name = "due", basic = "dateTime", label = "task.due" },
+  { name = "estimatedDuration", basic = "duration", label = "task.estimated-duration" },
+  { name = "budget", basic = "measure", dimension = "capacity", label = "task.budget" },
+  { name = "capacity", basic = "reference", target = "Profile", label = "task.capacity" },
+  { name = "assignee", basic = "reference", target = "Actor", multiple = true, read_only = true, label = "task.assignee" },
+  { name = "parent", basic = "reference", target = "Task", label = "task.parent" },
+  { name = "dependencies", basic = "reference", target = "TaskDependency", multiple = true, owned = true, label = "task.dependencies" },
+  { name = "steps", basic = "reference", target = "TaskStep", multiple = true, owned = true, label = "task.steps" },
+  { name = "run", basic = "reference", target = "Run", read_only = true, label = "task.run" },
+  { name = "progress", basic = "choice", choices = ["needs-action", "in-process", "completed", "cancelled"], read_only = true, label = "task.progress" },
+  { name = "percent", basic = "whole", read_only = true, label = "task.percent" },
+  { name = "outcome", basic = "reference", target = "TaskOutcome", owned = true, read_only = true, label = "task.outcome" },
+  { name = "labels", basic = "text", multiple = true, label = "task.labels" },
+]
+# MERGE is not offered (no set joined) and is not a word of any set today; clone/archive/links ride the facet step (F3).
+
+[[kinds]]
+kind = "task-dependencies"
+object = "TaskDependency"
+names = "target"
+label = "task.dependency"
+sets = []
+# an edge to another task; it has NO write words of its own (written only through task.dependency.add/remove, so the native cycle and self-dependency check cannot be skipped); the cycle check is NATIVE in the write path over ALL edges and answers only "cycle"; a target the writer cannot see is refused
+# with the SAME answer as a missing target (no existence oracle). Kind = the RFC 9253 relation words.
+field = [
+  { name = "target", basic = "reference", target = "Task", required = true, label = "task.dependency.target" },
+  { name = "relation", basic = "choice", choices = ["finish-to-start", "start-to-start", "finish-to-finish", "start-to-finish"], required = true, label = "task.dependency.relation" },
+]
+
+[[kinds]]
+kind = "task-steps"
+object = "TaskStep"
+names = "text"
+label = "task.step"
+sets = []
+# written only through task.step.add/set-done/remove (no own write words: the run-only rule for a bound task cannot be skipped). A checklist step of ONE task (CP-4b shows them); the ORDER of the task's `steps` list is the order of the steps (no rank field); `done` of a run-bound task is written only by the run.
+field = [
+  { name = "text", basic = "text", required = true, label = "task.step.text" },
+  { name = "done", basic = "flag", label = "task.step.done" },
+]
+
+[[kinds]]
+kind = "task-outcomes"
+object = "TaskOutcome"
+names = "reason"
+label = "task.outcome"
+sets = []
+# the facts of how a task ended (TV-2): written only by `task.end`, never by update.
+field = [
+  { name = "reason", basic = "text", label = "task.outcome.reason" },
+  { name = "station", basic = "text", label = "task.outcome.station" },
+  { name = "who", basic = "reference", target = "Actor", read_only = true, label = "task.outcome.who" },
+]
+
+[[commands]]
+capability = "task.set-progress"
+object = "Task"
+activity = "Update"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.set-progress"
+help = { "topic" = "task-set-progress", "text" = "task.help.set-progress" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "progress"
+type = "choice"
+required = true
+choices = [{ "value" = "needs-action", "label" = "task.choice.needs-action" }, { "value" = "in-process", "label" = "task.choice.in-process" }]
+order = 2
+label = "task.param.progress"
+hint = "task.hint.progress"
+
+[[commands.params]]
+path = "percent"
+type = "number"
+min = 0
+max = 100
+order = 3
+label = "task.param.percent"
+hint = "task.hint.percent"
+
+[[commands]]
+capability = "task.end"
+object = "Task"
+activity = "Update"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.end"
+help = { "topic" = "task-end", "text" = "task.help.end" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "progress"
+type = "choice"
+required = true
+choices = [{ "value" = "completed", "label" = "task.choice.completed" }, { "value" = "cancelled", "label" = "task.choice.cancelled" }]
+order = 2
+label = "task.param.progress"
+hint = "task.hint.progress"
+
+[[commands.params]]
+path = "reason"
+type = "text"
+order = 3
+label = "task.param.reason"
+hint = "task.hint.reason"
+
+[[commands.params]]
+path = "station"
+type = "text"
+order = 4
+label = "task.param.station"
+hint = "task.hint.station"
+
+[[commands]]
+capability = "task.assign"
+object = "Task"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.assign"
+help = { "topic" = "task-assign", "text" = "task.help.assign" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "actor"
+type = "reference"
+required = true
+order = 2
+label = "task.param.actor"
+hint = "task.hint.actor"
+
+[[commands]]
+capability = "task.unassign"
+object = "Task"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.unassign"
+help = { "topic" = "task-unassign", "text" = "task.help.unassign" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "actor"
+type = "reference"
+required = true
+order = 2
+label = "task.param.actor"
+hint = "task.hint.actor"
+
+[[commands]]
+capability = "task.respond"
+object = "Task"
+activity = "Accept"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.respond"
+help = { "topic" = "task-respond", "text" = "task.help.respond" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "answer"
+type = "choice"
+required = true
+choices = [{ "value" = "accepted", "label" = "task.choice.accepted" }, { "value" = "declined", "label" = "task.choice.declined" }]
+order = 2
+label = "task.param.answer"
+hint = "task.hint.answer"
+
+[[commands]]
+capability = "task.claim"
+object = "Task"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.claim"
+help = { "topic" = "task-claim", "text" = "task.help.claim" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands]]
+capability = "task.release"
+object = "Task"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.release"
+help = { "topic" = "task-release", "text" = "task.help.release" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands]]
+capability = "task.claim-next"
+object = "Task"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.claim-next"
+help = { "topic" = "task-claim-next", "text" = "task.help.claim-next" }
+
+[[commands.params]]
+path = "pool"
+type = "reference"
+required = true
+order = 1
+label = "task.param.pool"
+hint = "task.hint.pool"
+
+[[commands]]
+capability = "task.dependency.add"
+object = "Task"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.dependency-add"
+help = { "topic" = "task-dependency.add", "text" = "task.help.dependency.add" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "target"
+type = "reference"
+required = true
+order = 2
+label = "task.param.target"
+hint = "task.hint.target"
+
+[[commands.params]]
+path = "relation"
+type = "choice"
+required = true
+choices = [{ "value" = "finish-to-start", "label" = "task.choice.finish-to-start" }, { "value" = "start-to-start", "label" = "task.choice.start-to-start" }, { "value" = "finish-to-finish", "label" = "task.choice.finish-to-finish" }, { "value" = "start-to-finish", "label" = "task.choice.start-to-finish" }]
+order = 3
+label = "task.param.relation"
+hint = "task.hint.relation"
+
+[[commands]]
+capability = "task.dependency.remove"
+object = "Task"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.dependency-remove"
+help = { "topic" = "task-dependency.remove", "text" = "task.help.dependency.remove" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "target"
+type = "reference"
+required = true
+order = 2
+label = "task.param.target"
+hint = "task.hint.target"
+
+[[commands]]
+capability = "task.step.add"
+object = "Task"
+activity = "Add"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.step-add"
+help = { "topic" = "task-step.add", "text" = "task.help.step.add" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "text"
+type = "text"
+required = true
+order = 2
+label = "task.param.text"
+hint = "task.hint.text"
+
+[[commands]]
+capability = "task.step.set-done"
+object = "Task"
+activity = "Update"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.step-set-done"
+help = { "topic" = "task-step.set-done", "text" = "task.help.step.set-done" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "step"
+type = "reference"
+required = true
+order = 2
+label = "task.param.step"
+hint = "task.hint.step"
+
+[[commands.params]]
+path = "done"
+type = "flag"
+required = true
+order = 3
+label = "task.param.done"
+hint = "task.hint.done"
+
+[[commands]]
+capability = "task.step.remove"
+object = "Task"
+activity = "Remove"
+access = "write"
+call = "FormSource.invoke"
+label = "task.cmd.step-remove"
+help = { "topic" = "task-step.remove", "text" = "task.help.step.remove" }
+
+[[commands.params]]
+path = "id"
+type = "reference"
+required = true
+order = 1
+label = "task.param.id"
+hint = "task.hint.id"
+
+[[commands.params]]
+path = "step"
+type = "reference"
+required = true
+order = 2
+label = "task.param.step"
+hint = "task.hint.step"
