@@ -1,15 +1,15 @@
 # Source of the Task module's catalog (`fs-blueprint commands`): the Task kind as DATA on the object layer.
 # 0.1.0 DECLARES NO NATIVES ("declared = handled", rulings A3 + Strategy 22.12.2026): set-progress, end, assign, unassign, respond, claim, release, claim-next, dependency.add/remove,
 # step.add/set-done/remove, create-for-run and steps are in ideas/NOTE-task-natives-sheet-fragment.md and come back in 0.2.0 (hybrid shape) after T-1b and Context::run_mark(). The comments below that name them describe that later shape.
-# Until then every field a native would own is read_only (run, dependencies, steps, parent, assignee, progress, percent, outcome) and create and update are human_only (fail closed: an AI seat touches no task). Every kind carries `ai_access = "no"` (the AI floor, enforced by host 0.3.0 on reads and writes). The sheet has NO `sees` key yet, so the host reads every task OWNER ONLY (fail closed; an assignee does not see a task they do not own).
+# Until then every field a native would own is read_only (run, dependencies, steps, parent, maintainer, progress, percent, outcome) and create and update are human_only (fail closed: an AI seat touches no task). Every kind carries `ai_access = "no"` (the AI floor, enforced by host 0.3.0 on reads and writes). The sheet has NO `sees` key yet, so the host reads every task OWNER ONLY (fail closed; an assignee does not see a task they do not own).
 # Design: ideas/NOTE-task-module-kind.md (JOINT Advisor1 + Advisor2, 22.12.2026), cut ideas/CUT-task-module.md. LOCAL DRAFT, not built, not pushed.
 # FACETS (CUT-object-facets): today the sheet keeps exactly the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   extends = ["Object", "Writable", "Trashable", "Versioned", "Cloneable", "Archivable", "Searchable", "Observable", "Linkable", "Exchangeable"]
-# (NOT Standard: Mergeable is absent on purpose, two tasks are two promises with two assignees and two histories; NOT Collection: subtasks
+# (NOT Standard: Mergeable is absent on purpose, two tasks are two promises with two maintainers and two histories; NOT Collection: subtasks
 # are `parent` references, steps are owned parts). The kit proves the same word set before and after.
-# CLONE RULE (data, kit row, from F3/clone@1): a clone resets ALL assignees, every step `done`, progress, outcome, run, claim, dependencies and
+# CLONE RULE (data, kit row, from F3/clone@1): a clone resets the maintainer, every step `done`, progress, outcome, run, claim, dependencies and
 # `parent`, and copies no history. `sees` per record on EVERY read path (get, list, count, search, feed, links, notify, export); the default
-# audience of a new task is data and narrow (creator + assignees; a bound task takes the run's audience). `ai_access` = no by default.
+# audience of a new task is data and narrow (creator + the maintainer; a bound task takes the run's audience). `ai_access` = no by default.
 # BOUND TASK (it has a `run`; design NOTE-task-module-kind.md 13): `run` is set ONLY by task.create-for-run (caller IS the run, one bound task per run); steps, progress and percent of a bound task are DERIVED from the run through a port (read word task.steps, fail closed with `run-source-missing`); the old line follows:
 # BOUND TASK (it has a `run`): progress, outcome and step `done` are written only by the run (door: initiator = that run); a person's `update` of them is refused.
 # NOT in this module: boards/columns/cards (fs-module-board), readiness/schedule/critical path/Gantt (fs-module-planning), repeat/series (card T-6),
@@ -28,6 +28,8 @@ requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 [[kinds]]
 kind = "tasks"
 ai_access = "no"
+# who sees a task: its maintainer (the owner always sees, host rule) (the maintainer field is a GRANT field: only a native writes it, an AI never does; CUT-task-actors-events E1)
+sees = { via = "maintainer" }
 object = "Task"
 names = "title"
 label = "task.task"
@@ -52,7 +54,7 @@ field = [
   { name = "estimatedDuration", basic = "duration", label = "task.estimated-duration" },
   { name = "budget", basic = "measure", dimension = "capacity", label = "task.budget" },
   { name = "capacity", basic = "reference", target = "Profile", label = "task.capacity" },
-  { name = "assignee", basic = "reference", target = "Actor", multiple = true, read_only = true, label = "task.assignee" },
+  { name = "maintainer", basic = "reference", target = "Person", read_only = true, label = "task.maintainer" },
   { name = "parent", basic = "reference", target = "Task", read_only = true, label = "task.parent" },
   { name = "dependencies", basic = "reference", target = "TaskDependency", multiple = true, owned = true, read_only = true, label = "task.dependencies" },
   { name = "steps", basic = "reference", target = "TaskStep", multiple = true, owned = true, read_only = true, label = "task.steps" },

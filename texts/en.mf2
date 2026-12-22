@@ -1,7 +1,7 @@
 # Words of the task module (Unicode MessageFormat 2). One entry per label of the Task kind sheet (commands.toml) and per word of catalog/commands.json.
 # Source of truth; `fs-release pack-texts` packs it. Meaning after JSCalendar Task (RFC 8984), short: a label. German file: card (Haiku translation).
 task.ask.delete = Delete this task? It goes to the trash.
-task.assignee = Assignee
+task.maintainer = Maintainer
 task.budget = Budget
 task.capacity = Capacity profile
 task.choice.accepted = Accepted
