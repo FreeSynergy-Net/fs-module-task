@@ -1,0 +1,15 @@
+[package]
+name = "fs-task"
+description = "The Task module of FreeSynergy: the catalog of the Task kind (fields, owned parts, words) that the object host serves; the kind's own code follows (T-1b)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+rust-version.workspace = true
+publish = ["freesynergy"]
+
+[dependencies]
+
+[dev-dependencies]
+serde_json = "1"
