@@ -21,6 +21,10 @@ scope = "own-contract"
 form_source_level = 2
 provides = ["tasks"]
 commands = []
+# The host that serves this sheet (becomes `Requires: fs-object-host >= 0.4` in the package and is carried into the generated commands.json).
+host = ">= 0.4"
+# The rights rule of the whole sheet (the host refuses a sheet with none): a task belongs to its owner alone until a `sees` key says more.
+rights = "owner-only"
 requires = [{ "module" = "person", "required" = true, "at_least" = "0.6.3" }]
 
 # RULES (cards, no predicate yet): percent 0..100 is enforced by the `percent` param of task.set-progress (min/max) because `percent` is read-only; "due not before start" and the
@@ -52,7 +56,7 @@ field = [
   { name = "start", basic = "dateTime", label = "task.start" },
   { name = "due", basic = "dateTime", label = "task.due" },
   { name = "estimatedDuration", basic = "duration", label = "task.estimated-duration" },
-  { name = "budget", basic = "measure", dimension = "capacity", label = "task.budget" },
+  { name = "budget", basic = "measure", dimension = "time", label = "task.budget" },
   { name = "capacity", basic = "reference", target = "Profile", label = "task.capacity" },
   { name = "maintainer", basic = "reference", target = "Person", read_only = true, label = "task.maintainer" },
   { name = "parent", basic = "reference", target = "Task", read_only = true, label = "task.parent" },
