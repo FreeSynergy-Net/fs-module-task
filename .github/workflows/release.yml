@@ -16,7 +16,7 @@ jobs:
     permissions:
       actions: read
       contents: write
-    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@48cd125b04d3808bb90f8e0d74df409517d3e6ce
+    uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f99a18f2cb76db63a0200550325eec78e5c50c63
     with:
       kind: module                   # a sheet module: root commands.toml + metainfo.xml, no Cargo, no binaries (module data mode)
       # binaries stays EMPTY
