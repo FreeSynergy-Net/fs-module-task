@@ -1,7 +1,7 @@
 # Source of the Task module's catalog (`fs-blueprint commands`): the Task kind as DATA on the object layer.
 # 0.1.0 DECLARES NO NATIVES ("declared = handled", rulings A3 + Strategy 22.12.2026): set-progress, end, assign, unassign, respond, claim, release, claim-next, dependency.add/remove,
 # step.add/set-done/remove, create-for-run and steps are in ideas/NOTE-task-natives-sheet-fragment.md and come back in 0.2.0 (hybrid shape) after T-1b and Context::run_mark(). The comments below that name them describe that later shape.
-# Until then every field a native would own is read_only (run, dependencies, steps, parent, assignee, progress, percent, outcome) and create and update are human_only (fail closed: an AI seat touches no task; the `ai_access` key waits for the `audience` sheet field, C5/c7).
+# Until then every field a native would own is read_only (run, dependencies, steps, parent, assignee, progress, percent, outcome) and create and update are human_only (fail closed: an AI seat touches no task). Every kind carries `ai_access = "no"` (the AI floor, enforced by host 0.3.0 on reads and writes). The sheet has NO `sees` key yet, so the host reads every task OWNER ONLY (fail closed; an assignee does not see a task they do not own).
 # Design: ideas/NOTE-task-module-kind.md (JOINT Advisor1 + Advisor2, 22.12.2026), cut ideas/CUT-task-module.md. LOCAL DRAFT, not built, not pushed.
 # FACETS (CUT-object-facets): today the sheet keeps exactly the sets below (an allow-list; facet sheets need host F3). At F3 it switches to
 #   extends = ["Object", "Writable", "Trashable", "Versioned", "Cloneable", "Archivable", "Searchable", "Observable", "Linkable", "Exchangeable"]
