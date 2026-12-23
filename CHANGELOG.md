@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.1.1
+
+Working version, only lightly tested, may change.
+
+- Fixed: the release caller (`.github/workflows/release.yml`) now grants the rights the called workflow asks (`id-token`, `attestations`, `packages`), passes the signing secrets and can be dispatched with a tag; the release run of 0.1.0 failed at startup because of it. The Task kind itself is unchanged (written with AI help, Claude Sonnet 5.5).
+
 ## 0.1.0
 
 Working version, only lightly tested, may change.

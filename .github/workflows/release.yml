@@ -32,6 +32,8 @@ jobs:
       tag: ${{ inputs.tag }}         # empty on a tag push (the pushed tag is released), the dispatched tag otherwise
       kind: module                   # a sheet module: root commands.toml + metainfo.xml, no Cargo, no binaries (module data mode)
       # binaries stays EMPTY
+      macos: false
+      windows-targets: "x86_64"
       name: task                     # a sheet module's name is its host name (release title "<name> <tag>")
       # working-directory: "."
       # dry-run: false
