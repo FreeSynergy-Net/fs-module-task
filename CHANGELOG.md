@@ -2,11 +2,12 @@
 
 Version = tag.
 
-## 0.1.2
+## 0.2.0
 
 Working version, only lightly tested, may change.
 
-- Added (written with AI help, Claude Sonnet 5.5): the kind `tasks` names its form with the new kind key `forms = ["tasks@1.0.0"]` (one form with every field), so the object host can serve the form entries to the starter and a window can show tasks. Removed: the `old_keys` of the kind (`task.create`, `task.edit`, `task.delete`); nothing in the repos calls them any more (the program fs-tasks uses the generic words). The Task fields and words are unchanged.
+- Removed (breaking, in 0.y a minor): the public command keys `task.create`, `task.edit` and `task.delete` (the `old_keys` of the kind) are gone; a caller that still sends them is refused, the generic words (`tasks.create`, `tasks.update`, `tasks.delete`) are the only ones. Nothing in the project's repos calls the old keys any more.
+- Added (written with AI help, Claude Sonnet 5.5): the kind `tasks` names its form with the new kind key `forms = ["tasks@1.0.0"]` (one form with every field), so the object host can serve the form entries to the starter and a window can show tasks. The Task fields are unchanged. The natives (claim, assign, end, steps, dependencies, bound tasks) now come in 0.3.0; the form entries are served only by the object host 0.4.7 or newer.
 
 ## 0.1.1
 

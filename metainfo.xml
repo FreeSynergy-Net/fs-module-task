@@ -7,11 +7,11 @@
   <project_license>MIT OR Apache-2.0</project_license>
   <description>
     <p>The task module: the Task as one object kind on the shared object layer</p>
-    <p>Offers: the object kind Task (title, description, priority, start and due, duration, budget, labels; a maintainer, dependencies, steps and bound tasks follow in 0.2.0) and its commands, served by the object host.</p>
-    <p>Needs: the object host and the person module (at least 0.6.3); no board and no schedule (those are fs-module-board and fs-module-planning).</p>
+    <p>Offers: the object kind Task (title, description, priority, start and due, duration, budget, labels; a maintainer, dependencies, steps and bound tasks follow in 0.3.0) and its commands, served by the object host.</p>
+    <p>Needs: the object host (the form entries are served from host 0.4.7) and the person module (at least 0.6.3); no board and no schedule (those are fs-module-board and fs-module-planning).</p>
   </description>
   <releases>
-    <release version="0.1.2"/>
+    <release version="0.2.0"/>
     <release version="0.1.1"/>
     <release version="0.1.0"/>
   </releases>
