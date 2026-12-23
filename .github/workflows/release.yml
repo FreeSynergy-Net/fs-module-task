@@ -6,13 +6,6 @@ name: release
 on:
   push:
     tags: ["v*"]
-  # the SAME tag can be released from main again (a failed run of the old workflow file is not re-run)
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: "Tag to release (e.g. v0.1.0)"
-        required: true
-        type: string
 
 permissions:
   contents: read
@@ -29,7 +22,6 @@ jobs:
       packages: write
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f99a18f2cb76db63a0200550325eec78e5c50c63
     with:
-      tag: ${{ inputs.tag }}         # empty on a tag push (the pushed tag is released), the dispatched tag otherwise
       kind: module                   # a sheet module: root commands.toml + metainfo.xml, no Cargo, no binaries (module data mode)
       # binaries stays EMPTY
       macos: false
