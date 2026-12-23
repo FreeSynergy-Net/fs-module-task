@@ -6,20 +6,35 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # the SAME tag can be released from main again (a failed run of the old workflow file is not re-run)
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag to release (e.g. v0.1.0)"
+        required: true
+        type: string
 
 permissions:
   contents: read
 
 jobs:
   release:
-    # the called workflow can only have the rights its caller grants; library mode needs contents: write for the release, actions: read for the check run of the tag
+    # the called workflow can only have the rights its caller grants (docs/usage.md of fs-tool-release): actions: read for the check run of the tag,
+    # contents: write for the release, id-token + attestations for the build provenance, packages: write because GitHub checks it even when the container job is skipped
     permissions:
       actions: read
       contents: write
+      id-token: write
+      attestations: write
+      packages: write
     uses: FreeSynergy-Net/fs-tool-release/.github/workflows/release.yml@f99a18f2cb76db63a0200550325eec78e5c50c63
     with:
+      tag: ${{ inputs.tag }}         # empty on a tag push (the pushed tag is released), the dispatched tag otherwise
       kind: module                   # a sheet module: root commands.toml + metainfo.xml, no Cargo, no binaries (module data mode)
       # binaries stays EMPTY
       name: task                     # a sheet module's name is its host name (release title "<name> <tag>")
       # working-directory: "."
       # dry-run: false
+    secrets:
+      GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
