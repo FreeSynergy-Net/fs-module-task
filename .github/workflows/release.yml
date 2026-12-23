@@ -1,6 +1,6 @@
 # Release caller of a sheet module (module data mode): no binaries, noarch package built from commands.toml.
 # Every tag vX.Y.Z creates a GitHub Pre-release whose notes are the section `## X.Y.Z` (or `## <name> X.Y.Z`) of CHANGELOG.md.
-# The run fails (before anything is created) unless tag = Cargo workspace version = non-empty CHANGELOG section.
+# The run fails (before anything is created) unless tag = the first `<release version>` of metainfo.xml = the first CHANGELOG heading with a non-empty section.
 # Pin to a full commit SHA of a reviewed state of fs-release (NOT @main); the SHA must contain library mode (bundle 0.0.8 or later).
 name: release
 on:

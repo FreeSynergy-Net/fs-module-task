@@ -35,14 +35,11 @@ ai_access = "no"
 # who sees a task: its maintainer (the owner always sees, host rule) (the maintainer field is a GRANT field: only a native writes it, an AI never does; CUT-task-actors-events E1)
 sees = { via = "maintainer" }
 object = "Task"
+# the forms that list or show this kind: one form with every field (the host serves its entries to the starter; name@version, full version)
+forms = ["tasks@1.0.0"]
 names = "title"
 label = "task.task"
 sets = [{ "set" = "records", "version" = 1 }, { "set" = "records.trash", "version" = 1 }, { "set" = "records.versions", "version" = 1 }]
-old_keys = [
-  { word = "create", key = "task.create" },
-  { word = "update", key = "task.edit" },
-  { word = "delete", key = "task.delete" },
-]
 # delete of a task is the person's act and needs the revision the person saw (tighten-only)
 words = [
   { word = "create", human_only = true },
