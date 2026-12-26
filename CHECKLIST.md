@@ -1,5 +1,6 @@
 # Checklist: fs-module-task
 
+- [ ] 27.12. The word `new-task` (A1 ruling, 27.12.): the sheet declares it as a word that carries the closed key naming the workflow it starts (`new-task` of this module); the one declaration reader of `fs-core-module` (`Installed::declaration`) turns the word into `Target::Workflow` before the act path, so `fs:tasks.new-task?title=x` starts the run. The workflow ships with this module (a binding to another module's workflow is refused at load). The key does not exist yet; until it does the slice acts `fs:workflow/new-task`. Draft rows of the workflow: the slice (`c16/slice-starter/new-task.rows.toml`).
 - [x] (2026-12-22) T-1a: the Task kind as a sheet on the object layer with owned parts (TaskDependency, TaskStep, TaskOutcome) and its native words; first reviewed branch carries the CI callers.
 - [ ] T-1b: move the kind code out of planning's tasks-core (its own store and the board duplicate are deleted, plan and Gantt stay in planning); the conformance families move with the kind.
 - [ ] Facets listed directly (no Standard bundle; Mergeable absent); claim extends assign; ical and JSCalendar through fs-format-jscalendar.
