@@ -6,6 +6,7 @@ Version = tag.
 
 Working version, only lightly tested, may change.
 
+- Changed (breaking, written with AI help, Claude Sonnet 5.5): the module is named `tasks` (plural, like every module name): package `fs-module-tasks`, host name `tasks`, component id `net.freesynergy.tasks`. The kind and the contract stay `task`/`tasks` as they were. Consumers name the package `fs-module-tasks` in the same wave.
 - Removed (breaking, in 0.y a minor): the public command keys `task.create`, `task.edit` and `task.delete` (the `old_keys` of the kind) are gone; a caller that still sends them is refused, the generic words (`tasks.create`, `tasks.update`, `tasks.delete`) are the only ones. Nothing in the project's repos calls the old keys any more.
 - Added (written with AI help, Claude Sonnet 5.5): the kind `tasks` names its form with the new kind key `forms = ["tasks@1.0.0"]` (one form with every field), so the object host (0.4.6 or newer reads the key) knows the form. Showing tasks in a window still waits for the carrier of these entries to the starter (an interfaces word, a card of the interfaces owner). The Task fields are unchanged. The natives (claim, assign, end, steps, dependencies, bound tasks) now come in 0.3.0; the object host reads the `forms` key from 0.4.6.
 

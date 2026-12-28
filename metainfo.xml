@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="addon">
-  <id>net.freesynergy.task</id>
-  <name>fs-module-task</name>
+  <id>net.freesynergy.tasks</id>
+  <name>fs-module-tasks</name>
   <summary>The task module: the Task as one object kind on the shared object layer</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT OR Apache-2.0</project_license>

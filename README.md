@@ -1,4 +1,4 @@
-# fs-module-task
+# fs-module-tasks
 
 The task module of FreeSynergy: the Task as one object kind on the shared object layer. A task can be given to a person, a group or an AI actor; it has dependencies, start and due dates, steps and an outcome. Planning, boards, the build workflow and every program use this one kind; it holds no board and no schedule computation.
 

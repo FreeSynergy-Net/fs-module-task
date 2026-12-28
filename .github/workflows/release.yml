@@ -26,7 +26,7 @@ jobs:
       # binaries stays EMPTY
       macos: false
       windows-targets: "x86_64"
-      name: task                     # a sheet module's name is its host name (release title "<name> <tag>")
+      name: tasks                    # a sheet module's name is its host name (release title "<name> <tag>")
       # working-directory: "."
       # dry-run: false
     secrets:

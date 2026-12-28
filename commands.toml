@@ -14,7 +14,7 @@
 # BOUND TASK (it has a `run`): progress, outcome and step `done` are written only by the run (door: initiator = that run); a person's `update` of them is refused.
 # NOT in this module: boards/columns/cards (fs-module-board), readiness/schedule/critical path/Gantt (fs-module-planning), repeat/series (card T-6),
 # JSCalendar/iCalendar conversion (fs-format-jscalendar), placement/rank (the board).
-module = "task"
+module = "tasks"
 contract = "task"
 contract_version = "0.1.0"
 scope = "own-contract"
